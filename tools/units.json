@@ -1,0 +1,16 @@
+{
+ "mswipegestureextension":      {"start": 54352,  "end": 100196},
+ "mswipeanimation":             {"start": 100196, "end": 101416},
+ "mquicklaunchbaranimation":    {"start": 101416, "end": 115600},
+ "mdimeffect":                  {"start": 115600, "end": 117224},
+ "mdropshadoweffect":           {"start": 117224, "end": 122304},
+ "minputeventtracker":          {"start": 122304, "end": 123568},
+ "mswipeparallelanimation":     {"start": 123568, "end": 125496},
+ "moc_mswipegestureextension":  {"start": 125496, "end": 127036},
+ "moc_mswipeanimation":         {"start": 127036, "end": 127272},
+ "moc_mquicklaunchbaranimation":{"start": 127272, "end": 128624},
+ "moc_mdimeffect":              {"start": 128624, "end": 129112},
+ "moc_mdropshadoweffect":       {"start": 129112, "end": 129480},
+ "moc_minputeventtracker":      {"start": 129480, "end": 129760},
+ "moc_mswipeparallelanimation": {"start": 129760, "end": 130400}
+}

@@ -1,0 +1,121 @@
+{
+  "min_version": "2.0.0",
+  "custom_make": "make",
+  "build_target": false,
+  "build_base": true,
+  "watch_patterns": [
+    "*.cpp",
+    "*.h"
+  ],
+  "options": {
+    "functionRelocDiffs": "data_value",
+    "arm.archVersion": "v7",
+    "arm.unifiedSyntax": true
+  },
+  "units": [
+    {
+      "name": "mswipegestureextension",
+      "target_path": "build/target/mswipegestureextension.o",
+      "metadata": {
+        "source_path": "src/mswipegestureextension.cpp"
+      },
+      "base_path": "build/base/mswipegestureextension.o"
+    },
+    {
+      "name": "moc_mswipegestureextension",
+      "target_path": "build/target/moc_mswipegestureextension.o",
+      "metadata": {
+        "source_path": "src/mswipegestureextension.h"
+      },
+      "base_path": "build/base/moc_mswipegestureextension.o"
+    },
+    {
+      "name": "mswipeanimation",
+      "target_path": "build/target/mswipeanimation.o",
+      "metadata": {
+        "source_path": "src/mswipeanimation.cpp"
+      }
+    },
+    {
+      "name": "moc_mswipeanimation",
+      "target_path": "build/target/moc_mswipeanimation.o",
+      "metadata": {
+        "source_path": "src/mswipeanimation.h"
+      }
+    },
+    {
+      "name": "mquicklaunchbaranimation",
+      "target_path": "build/target/mquicklaunchbaranimation.o",
+      "metadata": {
+        "source_path": "src/mquicklaunchbaranimation.cpp"
+      }
+    },
+    {
+      "name": "moc_mquicklaunchbaranimation",
+      "target_path": "build/target/moc_mquicklaunchbaranimation.o",
+      "metadata": {
+        "source_path": "src/mquicklaunchbaranimation.h"
+      }
+    },
+    {
+      "name": "mdimeffect",
+      "target_path": "build/target/mdimeffect.o",
+      "metadata": {
+        "source_path": "src/mdimeffect.cpp"
+      },
+      "base_path": "build/base/mdimeffect.o"
+    },
+    {
+      "name": "moc_mdimeffect",
+      "target_path": "build/target/moc_mdimeffect.o",
+      "metadata": {
+        "source_path": "src/mdimeffect.h"
+      },
+      "base_path": "build/base/moc_mdimeffect.o"
+    },
+    {
+      "name": "mdropshadoweffect",
+      "target_path": "build/target/mdropshadoweffect.o",
+      "metadata": {
+        "source_path": "src/mdropshadoweffect.cpp"
+      }
+    },
+    {
+      "name": "moc_mdropshadoweffect",
+      "target_path": "build/target/moc_mdropshadoweffect.o",
+      "metadata": {
+        "source_path": "src/mdropshadoweffect.h"
+      }
+    },
+    {
+      "name": "minputeventtracker",
+      "target_path": "build/target/minputeventtracker.o",
+      "metadata": {
+        "source_path": "src/minputeventtracker.cpp"
+      },
+      "base_path": "build/base/minputeventtracker.o"
+    },
+    {
+      "name": "moc_minputeventtracker",
+      "target_path": "build/target/moc_minputeventtracker.o",
+      "metadata": {
+        "source_path": "src/minputeventtracker.h"
+      },
+      "base_path": "build/base/moc_minputeventtracker.o"
+    },
+    {
+      "name": "mswipeparallelanimation",
+      "target_path": "build/target/mswipeparallelanimation.o",
+      "metadata": {
+        "source_path": "src/mswipeparallelanimation.cpp"
+      }
+    },
+    {
+      "name": "moc_mswipeparallelanimation",
+      "target_path": "build/target/moc_mswipeparallelanimation.o",
+      "metadata": {
+        "source_path": "src/mswipeparallelanimation.h"
+      }
+    }
+  ]
+}
