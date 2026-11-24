@@ -15,6 +15,7 @@
 #include "xtest-compat.h"
 #include "swipe/swipestatics.h"
 #include "swipe/stubs.h"
+#include "swipe/device.h"
 
 
 // Minimal declarations of classes from other units (only what is called here).
@@ -299,10 +300,10 @@ bool MSwipeGestureExtension::motionEvent(Window w, int x, int y, bool compress)
             if (swipe_dir == NoSwipe) {
                 Display *dpy = QX11Info::display();
                 int axes[5] = { x, y, 30, 30, 0 };
-                XTestFakeDeviceButtonEvent(dpy, touch_device, 1, False, axes, 5, CurrentTime);
+                swipeFakeDeviceButton(dpy, touch_device, False, axes, 5);
                 XUnmapWindow(dpy, swipe_window);
                 bool tracking = input_tracker->record(current_app->window());
-                XTestFakeDeviceButtonEvent(dpy, touch_device, 1, True, axes, 5, CurrentTime);
+                swipeFakeDeviceButton(dpy, touch_device, True, axes, 5);
                 if (!tracking)
                     XMapWindow(dpy, swipe_window);
                 else

@@ -17,6 +17,7 @@
 #include "mswipegestureextension.h"
 #include "swipe/swipestatics.h"
 #include "swipe/stubs.h"
+#include "swipe/device.h"
 
 
 
@@ -31,9 +32,35 @@ static Bool FUN_0d5bc(Display *, XEvent *e, XPointer arg)
 }
 }
 
+#ifdef SWIPE_GENERIC_INPUT
+// XI2 source (slave) device of the touch currently down; generic input variant only.
+static int swipe_touch_source = -1;
+#endif
+
 void MSwipeGestureExtension::extractStateOfPrimaryTouchpoint(const XIDeviceEvent *xev,
                                                              int *x, int *y, bool *pressed)
 {
+#ifdef SWIPE_GENERIC_INPUT
+    // The server has already scaled the device valuators to screen pixels.
+    *x = qRound(xev->root_x);
+    *y = qRound(xev->root_y);
+    // While a touch is down, events that other slaves of the master pointer send through
+    // it must not end it. Xwayland moves its (relative) pointer device when the Wayland
+    // compositor gives pointer focus, e.g. Lomiri's wl_pointer.enter in the middle of the
+    // first gesture after unlocking, and those motion events need not have button 1 set.
+    if (xi_pressed && xev->sourceid != swipe_touch_source) {
+        *pressed = true;
+        return;
+    }
+    if (xev->evtype == XI_ButtonPress) {
+        *pressed = xev->detail == 1;
+        if (*pressed)
+            swipe_touch_source = xev->sourceid;
+    } else if (xev->evtype == XI_Motion)
+        *pressed = xev->buttons.mask_len > 0 && XIMaskIsSet(xev->buttons.mask, 1);
+    else if (xev->evtype == XI_ButtonRelease)
+        *pressed = false;
+#else
     int mt_x = -1, mt_y = -1, rel_x = -1, rel_y = -1;
     for (int i = 0; i < xi_master->num_classes; ++i) {
         XIAnyClassInfo *c = xi_master->classes[i];
@@ -67,6 +94,7 @@ void MSwipeGestureExtension::extractStateOfPrimaryTouchpoint(const XIDeviceEvent
         *x = mt_x;
         *y = mt_y;
     }
+#endif
 }
 
 bool MSwipeGestureExtension::translateXI2DeviceEvent(const XIDeviceEvent *xev)

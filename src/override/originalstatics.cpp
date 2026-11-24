@@ -28,3 +28,11 @@ static void __attribute__((constructor)) findOriginalStatics()
         qFatal("nokiaswipe override: %s is not libnokiaswipeextension 0.4.30-2", info.dli_fname);
     original_swipe_statics = (SwipeStatics *)(base + kStatics);
 }
+
+#ifdef SWIPE_GENERIC_INPUT
+// Lets the session scripts see which input variant is installed (they leave the
+// xi2-touch-abs / strncmp shims out of mcompositor for this one). Must not contain the Qt
+// plugin verification marker.
+extern "C" __attribute__((visibility("default"), used))
+const char nokiaswipe_variant[] = "nokiaswipe-variant=generic-input";
+#endif

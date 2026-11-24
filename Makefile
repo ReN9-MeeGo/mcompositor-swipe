@@ -18,7 +18,7 @@ ORIG_SO  := target/libnokiaswipeextension-0.4.30-2.so
 
 CXX      := $(TC)g++
 DEFINES  := -D_REENTRANT -DQT_NO_DEBUG -DQT_OPENGL_LIB -DQT_DBUS_LIB -DQT_GUI_LIB \
-            -DQT_CORE_LIB -DQT_SHARED $(DEVICE_DEFINES)
+            -DQT_CORE_LIB -DQT_SHARED
 CXXFLAGS := --sysroot=$(SYSROOT) -pipe -O2 -g -fno-omit-frame-pointer -fPIC -Wno-psabi \
             -Wall -W $(DEFINES)
 QTINC    := $(SYSROOT)/usr/include/qt4
@@ -36,27 +36,33 @@ build/base/mswipegestureextension.o: $(wildcard src/swipe/*.cpp src/swipe/*.h)
 
 all: $(BASE)
 
-build/base/override/%.o: src/override/%.cpp $(wildcard src/*.h src/swipe/*.h)
-	@mkdir -p $(dir $@)
-	$(CXX) -c $(CXXFLAGS) -DNOKIASWIPE_OVERRIDE $(INCLUDES) -o $@ $<
-
-build/override/%.o: src/%.cpp $(wildcard src/*.h src/swipe/*.h src/swipe/*.cpp)
-	@mkdir -p $(dir $@)
-	$(CXX) -c $(CXXFLAGS) -DNOKIASWIPE_OVERRIDE $(INCLUDES) -o $@ $<
-
 # Override plugin: our matched functions + the original library as DT_NEEDED. Install it as
 # /usr/lib/mcompositor/libnokiaswipeextension.so and the original as
 # /usr/lib/nokiaswipe/libnokiaswipeextension.so.0; our definitions win over the original's
 # own (PLT and vtable) references because we come first in the plugin's lookup scope.
-OVERRIDE_OBJS := build/base/override/pluginverification.o build/base/override/originalstatics.o \
-                 build/override/mswipegestureextension.o build/override/minputeventtracker.o
-override: build/libswipeoverride.so
-build/libswipeoverride.so: $(OVERRIDE_OBJS)
+#   make override                    original (N9) behaviour
+#   make override VARIANT=generic    -DSWIPE_GENERIC_INPUT (see src/swipe/device.h)
+VARIANT  ?=
+VARIANT_DEFINES := $(if $(filter generic,$(VARIANT)),-DSWIPE_GENERIC_INPUT)
+OVR      := build/override$(if $(VARIANT),-$(VARIANT))
+OVR_SRCS := $(wildcard src/*.h src/swipe/*.h src/swipe/*.cpp src/override/*.cpp)
+OVERRIDE_OBJS := $(OVR)/override/pluginverification.o $(OVR)/override/originalstatics.o \
+                 $(OVR)/mswipegestureextension.o $(OVR)/minputeventtracker.o
+OVERRIDE_SO := build/libswipeoverride$(if $(VARIANT),-$(VARIANT)).so
+
+override: $(OVERRIDE_SO)
+
+$(OVR)/%.o: src/%.cpp $(OVR_SRCS)
+	@mkdir -p $(dir $@)
+	$(CXX) -c $(CXXFLAGS) -DNOKIASWIPE_OVERRIDE $(VARIANT_DEFINES) $(INCLUDES) -o $@ $<
+
+$(OVERRIDE_SO): $(OVERRIDE_OBJS)
 	@mkdir -p build/link && cp $(ORIG_SO) build/link/libnokiaswipeextension.so.0
 	$(CXX) --sysroot=$(SYSROOT) -shared -Wl,-soname,libswipeoverride.so \
 	  -Wl,-rpath,'$$ORIGIN/../nokiaswipe' -o $@ $(OVERRIDE_OBJS) \
 	  build/link/libnokiaswipeextension.so.0 -L$(SYSROOT)/usr/lib \
 	  -lQtGui -lQtCore -lX11 -lXi -lXtst -lXfixes -ldl
+	$(TC)strip -o $(@:.so=.stripped.so) $@
 
 build/base/%.o: src/%.cpp $(wildcard src/*.h)
 	@mkdir -p $(dir $@)

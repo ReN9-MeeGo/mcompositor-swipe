@@ -37,3 +37,14 @@ plugin's lookup scope). Pitfalls: QPluginLoader scans the *file* (from the end) 
 The TU statics block is shared with the original constructor, so in the override build
 swipe_statics points at the original's .bss (src/override/originalstatics.cpp, which also
 refuses to run against any other build of the original).
+
+### Device variants
+
+`make override VARIANT=generic` builds build/libswipeoverride-generic.so with
+-DSWIPE_GENERIC_INPUT (all device-dependent code is behind it, see src/swipe/device.h;
+without it the code matches the original): touch position from the XI2 event root
+coordinates and button 1, XTest replays through the core XTest pointer when there is no
+"Atmel" device, and events from other slaves of the master pointer cannot end a touch.
+Works with Xwayland touch without the xi2-touch-abs / strncmp shims in mcompositor; the
+plugin carries "nokiaswipe-variant=generic-input", which rootfs-builder-debos'
+meego-session uses to leave those shims out of mcompositor.
