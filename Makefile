@@ -3,7 +3,7 @@
 #   make            compile every unit that has a source into build/base/ (for objdiff)
 #   make target     regenerate build/target/ from the original .so
 #   make report     per-function match report (needs objdiff-cli)
-#   make lib        link build/libnokiaswipeextension.so
+#   make lib        link the full standalone build/libnokiaswipeextension.so
 #
 # Toolchain: the Harmattan Madde CodeSourcery 2009q3 gcc 4.4.1 (hard-float, armv7-a, neon).
 MADDE    ?= $(HOME)/QtSDK/Madde
@@ -13,6 +13,8 @@ MOC      ?= $(MADDE)/tools/qt-tools_linux_2011-10-07_x86-64_qt4.7.4_mt0.22.12/bi
 MCOMP    ?= $(HOME)/MeeGo/mcompositor-1.1.35/src
 OBJDIFF  ?= $(HOME)/MeeGo/libnokiaswipeextension/objdiff/target/release/objdiff-cli
 ORIG_SO  := target/libnokiaswipeextension-0.4.30-2.so
+# PR1.3 libmcompositor.so.1 (the slim sysroot only has the older 0.9)
+MCOMPLIB ?= $(HOME)/MeeGo/arm-qemu-rm680-chroot/usr/lib/libmcompositor.so.1
 
 .DEFAULT_GOAL := all
 
@@ -86,7 +88,8 @@ report: all
 
 lib: $(BASE)
 	$(CXX) --sysroot=$(SYSROOT) -shared -Wl,-soname,libnokiaswipeextension.so -o build/libnokiaswipeextension.so \
-	  $(BASE) -L$(SYSROOT)/usr/lib -lQtOpenGL -lQtGui -lQtCore -lQtDBus -lX11 -lXtst -lGLESv2 -lcontextsubscriber
+	  $(BASE) $(MCOMPLIB) -L$(SYSROOT)/usr/lib -lQtOpenGL -lQtGui -lQtCore -lQtDBus -lX11 -lXtst \
+	  -lGLESv2 -lcontextsubscriber -lpthread
 
 clean:
 	rm -rf build/base build/moc build/report.json

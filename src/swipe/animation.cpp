@@ -197,7 +197,7 @@ MSwipeGestureExtension::MSwipeGestureExtension(QObject *parent)
     XFree(hints);
     XStoreName(QX11Info::display(), swipe_window, "MCompositor swipe");
     XSelectInput(QX11Info::display(), swipe_window,
-                 ButtonPressMask | ButtonReleaseMask | PointerMotionMask);
+                 ButtonPressMask | ButtonReleaseMask | Button1MotionMask);
     XMapWindow(QX11Info::display(), swipe_window);
     XFixesSetWindowShapeRegion(QX11Info::display(), swipe_window, ShapeBounding, 0, 0, None);
     setupSwipeArea(true);
@@ -656,7 +656,7 @@ void MSwipeGestureExtension::setCurrentApp(Qt::HANDLE window)
     if (!current_app) {
         if (pc && pc == dock_pc)
             static_cast<MDockPropertyCache *>(pc)->setTransientFor(0);
-        m->setWindowState(swipe_window, NormalState);
+        m->setWindowState(swipe_window, IconicState);
         m->positionWindow(swipe_window, MCompositeManager::STACK_BOTTOM);
     } else {
         m->setWindowState(swipe_window, NormalState);
@@ -761,7 +761,7 @@ void MSwipeGestureExtension::endAnimation()
         if (saved_desktop_view != -1)
             switch_to_view(saved_desktop_view);
         if (!m->possiblyUnredirectTopmostWindow())
-            m->enableCompositing();
+            m->enableCompositing(true);
         if (swipe_statics.minimize_anim_active)
             sendMinimizeAnimationMessage(cw, 0);
         forceSkippingTaskbar(cw, false);
@@ -1064,7 +1064,7 @@ static void setConfigDefaults()
 
 float myAppDimEasingFunction(float progress)
 {
-    static QEasingCurve curve(QEasingCurve::OutCubic);
+    static QEasingCurve curve(QEasingCurve::OutExpo);
     static float max_dim = configReal("max-swipe-close-dim-factor");
     return curve.valueForProgress(progress) * max_dim;
 }
@@ -1149,7 +1149,7 @@ MCompositeWindow *MSwipeGestureExtension::topmostApp(MCompositeWindow *cw)
             return 0;
         MWindowPropertyCache *pc = w->propertyCache();
         if (pc && pc->isMapped() && !pc->isDecorator() && !pc->isVirtual() && w != cw
-            && pc->isAppWindow() && pc->windowTypeAtom() != ATOM(_NET_WM_WINDOW_TYPE_DIALOG))
+            && pc->isAppWindow(true) && pc->windowTypeAtom() != ATOM(_NET_WM_WINDOW_TYPE_DIALOG))
             return w;
     }
     return 0;
