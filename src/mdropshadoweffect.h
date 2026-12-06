@@ -16,6 +16,7 @@ class MDropShadowEffect : public MCompositeWindowShaderEffect
     Q_OBJECT
     Q_PROPERTY(qreal appDimFactor READ appDimFactor WRITE setAppDim)
     Q_PROPERTY(qreal sbDimFactor READ sbDimFactor WRITE setSbDim)
+    friend class MSwipeGestureExtension;
 
 public:
     MDropShadowEffect(MSwipeGestureExtension *extension);

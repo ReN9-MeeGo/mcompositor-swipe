@@ -9,8 +9,8 @@
 // Most are written only by the MSwipeGestureExtension constructor.
 struct SwipeStatics
 {
-    float easing_h;             // 0x00 50.0 / screen height: myEasingFunctionH
-    float easing_v;             // 0x04 50.0 / screen width:  myEasingFunctionV
+    float easing_h;             // 0x00 50.0 / screen width:  myEasingFunctionH
+    float easing_v;             // 0x04 50.0 / screen height: myEasingFunctionV
     Atom transition_atom;       // 0x08 _MEEGOTOUCH_TRANSITION
     Atom abs_mt_position_x;     // 0x0c XI2 valuator labels
     Atom abs_mt_position_y;     // 0x10

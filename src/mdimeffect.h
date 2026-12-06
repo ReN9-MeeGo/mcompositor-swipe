@@ -13,6 +13,7 @@ class MDimEffect : public MCompositeWindowShaderEffect
     Q_OBJECT
     Q_PROPERTY(qreal dimFactor READ dimFactor WRITE setDim)
     Q_PROPERTY(qreal sbDimFactor READ sbDimFactor WRITE setSbDim)
+    friend class MSwipeGestureExtension;
 
 public:
     MDimEffect(MSwipeGestureExtension *extension);

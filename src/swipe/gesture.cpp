@@ -8,6 +8,7 @@
 #include <mcompositewindow.h>
 #include <mwindowpropertycache.h>
 #include <mdevicestate.h>
+#include <mcompositewindowgroup.h>
 #include <mcompatoms_p.h>
 #include <X11/extensions/XInput.h>
 #include "mswipegestureextension.h"
@@ -295,7 +296,7 @@ bool MSwipeGestureExtension::motionEvent(Window w, int x, int y, bool compress)
     fk->end = QPoint(x, y);
 
     bool ret;
-    if (!swipe_running && !f_64 && w == swipe_window && button_down) {
+    if (!swipe_running && !lockscreen_wait && w == swipe_window && button_down) {
         if (current_app && fk->recognize(&swipe_dir)) {
             if (swipe_dir == NoSwipe) {
                 Display *dpy = QX11Info::display();
@@ -323,16 +324,16 @@ bool MSwipeGestureExtension::motionEvent(Window w, int x, int y, bool compress)
                 }
                 setupCurrentAppAnimation(current_app, swipe_action == 2, true);
                 if (current_app->propertyCache()->isLockScreen()) {
-                    f_f4 = current_app;
-                    connect(f_f4, SIGNAL(damageReceived(MCompositeWindow*)),
+                    lockscreen_window = current_app;
+                    connect(lockscreen_window, SIGNAL(damageReceived(MCompositeWindow*)),
                             this, SLOT(damageReceived(MCompositeWindow*)), Qt::UniqueConnection);
-                    f_64 = 1;
+                    lockscreen_wait = 1;
                     MCompositeManager *m = MCOMPMGR;
                     if (!m->isCompositing()) {
                         m->enableCompositing(true);
-                        f_64++;
+                        lockscreen_wait++;
                     }
-                    sendMinimizeAnimationMessage(f_f4, 1);
+                    sendMinimizeAnimationMessage(lockscreen_window, 1);
                     XFlush(QX11Info::display());
                 } else {
                     startSwipeAnim(true);
@@ -380,7 +381,7 @@ bool MSwipeGestureExtension::buttonEvent(XButtonEvent *e)
     if (e->type != ButtonRelease || e->window != swipe_window)
         return false;
 
-    f_64 = 0;
+    lockscreen_wait = 0;
     qlb_timer.stop();
     if (qlbPreconditionsMet() && !configInt("qlb-deskillmanned")
         && e->x_root > swipe_statics.screen_width * configReal("qlb-lower-x-factor")
@@ -396,7 +397,7 @@ bool MSwipeGestureExtension::buttonEvent(XButtonEvent *e)
             progress_timer.stop();
             swipeAway();
         }
-        QGraphicsItem *item = f_38;
+        QGraphicsItem *item = app_group;
         if (!item)
             item = parallel_anim->appWindow();
         qreal sign = 1, d, size, factor;

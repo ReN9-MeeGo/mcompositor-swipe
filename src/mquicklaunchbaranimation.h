@@ -19,6 +19,7 @@ class MDropShadowEffect;
 class MQuickLaunchBarAnimation : public QParallelAnimationGroup
 {
     Q_OBJECT
+    friend class MSwipeGestureExtension;
 public:
     MQuickLaunchBarAnimation(MSwipeGestureExtension *extension);
 

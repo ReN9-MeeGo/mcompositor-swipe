@@ -195,7 +195,7 @@ bool MSwipeGestureExtension::x11Event(XEvent *event)
     case UnmapNotify: {
         if (event->xunmap.window == desktopWindow()) {
             setupDesktopAnimation(0);
-            f_64 = 0;
+            lockscreen_wait = 0;
         } else {
             MCompositeWindow *cw = MCompositeWindow::compositeWindow(event->xunmap.window);
             if (cw) {
@@ -270,7 +270,7 @@ bool MSwipeGestureExtension::x11Event(XEvent *event)
                 break;
             static_cast<MCompositeManager *>(qApp)->setDisableRedrawingDueToDamage(true);
             setupTSLockAnimation(cw);
-            parallel_anim->setEasingCurve(f_0c->easingCurve(), QEasingCurve(QEasingCurve::Linear));
+            parallel_anim->setEasingCurve(home_scale->easingCurve(), QEasingCurve(QEasingCurve::Linear));
         } else if (swipe_type != 3) {
             break;
         }

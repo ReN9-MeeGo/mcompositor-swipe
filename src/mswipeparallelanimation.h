@@ -37,8 +37,11 @@ public slots:
     void windowIconified();
     void windowRestored();
 
-private:
+public:
+    // TU1 has its own copy of this in initializedWindow().
     void disableNonReplaceableAnimations(MCompositeWindow *cw);
+
+private:
 
     QPointer<MCompositeWindow> desktop_window;          // 0x14
     QPointer<MCompositeWindow> app_window;              // 0x18
