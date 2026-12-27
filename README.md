@@ -48,3 +48,10 @@ coordinates and button 1, XTest replays through the core XTest pointer when ther
 Works with Xwayland touch without the xi2-touch-abs / strncmp shims in mcompositor; the
 plugin carries "nokiaswipe-variant=generic-input", which rootfs-builder-debos'
 meego-session uses to leave those shims out of mcompositor.
+
+## License
+
+Our work here is
+under the GNU LGPL 2.1, like the open MeeGo Touch projects. See `LICENSE.LGPL`.
+Files with their own license notice keep it. This gives no rights to
+Nokia's original closed programs.
